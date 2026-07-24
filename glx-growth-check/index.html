@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLX Studio | The Video Growth Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0C0C0D; --panel:#141416; --panel2:#18181B; --line:#232327; --line2:#2E2E33;
+  --ink:#F2F2F0; --muted:#9C9CA3; --dim:#6E6E76;
+  --mint:#3EF0BF; --mint-dim:rgba(62,240,191,.12); --mint-line:rgba(62,240,191,.35);
+  --grape1:#8B5CF6; --grape2:#5B6CFF;
+  --amber:#F5B84A; --red:#F4655F;
+  --disp:'Space Grotesk',sans-serif; --body:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mint);color:#0C0C0D}
+h1,h2,h3,h4{font-family:var(--disp);line-height:1.15;font-weight:600}
+a{color:var(--mint)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+.narrow{max-width:760px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--disp);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);font-weight:600}
+.kicker.dim{color:var(--dim)}
+.mint{color:var(--mint)}
+.mut{color:var(--muted)}
+.small{font-size:13.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:600;font-size:16px;border-radius:999px;padding:14px 26px;border:none;cursor:pointer;text-decoration:none;transition:transform .15s ease, box-shadow .15s ease}
+.btn:active{transform:scale(.98)}
+.btn-grape{background:linear-gradient(100deg,var(--grape1),var(--grape2));color:#fff;box-shadow:0 8px 30px rgba(120,92,255,.35)}
+.btn-grape:hover{box-shadow:0 10px 38px rgba(120,92,255,.5)}
+.btn-mint{background:var(--mint);color:#062018}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn-ghost:hover{border-color:var(--mint-line)}
+.screen{display:none}
+.screen.active{display:block}
+.demo-ribbon{position:fixed;top:14px;right:-44px;transform:rotate(38deg);background:var(--grape1);color:#fff;font-family:var(--disp);font-size:11px;letter-spacing:.14em;font-weight:600;padding:5px 52px;z-index:60;pointer-events:none}
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.logo b{color:var(--ink);font-weight:700}
+.logo span{font-weight:400;color:var(--muted)}
+.topbar .tag{font-size:12.5px;color:var(--dim)}
+/* ---------- HERO ---------- */
+.hero{position:relative;padding:64px 0 40px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,60px);font-weight:700;letter-spacing:-.01em}
+.hero h1 .c{color:var(--mint)}
+.hero .sub{margin-top:22px;color:var(--muted);font-size:18px;max-width:34em}
+.hero .sub b{color:var(--ink);font-weight:600}
+.hero-ctas{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.hero-meta{margin-top:14px;font-size:13px;color:var(--dim)}
+.hero-stats{display:flex;gap:0;margin-top:44px;border-top:1px solid var(--line);padding-top:22px}
+.hstat{flex:1;padding-right:20px}
+.hstat .n{font-family:var(--disp);font-size:26px;font-weight:700;color:var(--ink)}
+.hstat .n em{font-style:normal;color:var(--mint)}
+.hstat .l{font-size:12.5px;color:var(--dim);margin-top:2px}
+/* pipeline visual */
+.pipe-stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.pipe-stage .ps-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);font-family:var(--disp);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
+.ps-live{display:inline-flex;align-items:center;gap:6px;color:var(--mint)}
+.ps-live i{width:7px;height:7px;border-radius:50%;background:var(--mint);display:inline-block;animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.pipe-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pnode{flex:1;text-align:center}
+.pnode .box{height:74px;border:1px solid var(--line2);border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pnode .lab{margin-top:9px;font-size:12px;color:var(--muted)}
+.pnode .lab b{display:block;color:var(--ink);font-family:var(--disp);font-size:13px}
+.pconn{width:44px;height:2px;position:relative;background:var(--line2);flex:none;border-radius:2px;overflow:visible}
+.pconn i{position:absolute;top:-2.5px;left:0;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);animation:travel 2.6s linear infinite}
+.pconn.d2 i{animation-delay:1.3s}
+@keyframes travel{0%{left:-4px;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 3px);opacity:0}}
+/* deck node */
+.deckstack{position:relative;width:46px;height:46px}
+.deckstack s{position:absolute;inset:0;border-radius:6px;background:#202024;border:1px solid var(--line2);text-decoration:none}
+.deckstack s:nth-child(1){transform:rotate(-7deg) translate(-4px,2px)}
+.deckstack s:nth-child(2){transform:rotate(4deg) translate(3px,-1px)}
+.deckstack s:nth-child(3){display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:10px;color:var(--muted);letter-spacing:.06em}
+/* story node */
+.storydots{display:flex;flex-direction:column;gap:5px;width:52px}
+.storydots u{height:5px;border-radius:3px;background:var(--line2);text-decoration:none;position:relative;overflow:hidden}
+.storydots u::after{content:"";position:absolute;inset:0;background:var(--mint);transform:scaleX(0);transform-origin:left;animation:fillbar 5.2s ease-in-out infinite}
+.storydots u:nth-child(2)::after{animation-delay:.5s}
+.storydots u:nth-child(3)::after{animation-delay:1s}
+.storydots u:nth-child(4)::after{animation-delay:1.5s}
+@keyframes fillbar{0%{transform:scaleX(0)}30%{transform:scaleX(1)}70%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+/* video node */
+.vplayer{width:64px}
+.vplayer .vscreen{height:38px;border-radius:6px;background:linear-gradient(120deg,#1c1c22,#26262e);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center}
+.vplayer .vscreen svg{width:14px;height:14px;fill:var(--mint)}
+.vplayer .vbar{margin-top:6px;height:4px;border-radius:2px;background:var(--line2);overflow:hidden}
+.vplayer .vbar i{display:block;height:100%;width:0;background:var(--mint);animation:vfill 5.2s linear infinite}
+@keyframes vfill{0%{width:0}80%{width:100%}100%{width:100%}}
+/* conversion flip */
+.conv{margin-top:22px;border-top:1px dashed var(--line2);padding-top:18px;display:flex;align-items:center;gap:18px}
+.conv .cl{font-size:12px;color:var(--dim);max-width:120px;line-height:1.4}
+.conv .track{flex:1;height:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line2);position:relative;overflow:hidden}
+.conv .track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(62,240,191,.35),var(--mint));width:12%;animation:convgrow 5.2s ease-in-out infinite;border-radius:6px}
+@keyframes convgrow{0%,18%{width:12%}55%,85%{width:48%}100%{width:12%}}
+.conv .cn{font-family:var(--disp);font-weight:700;font-size:22px;color:var(--mint);min-width:74px;text-align:right}
+.conv .cs{font-size:11px;color:var(--dim);text-align:right}
+/* four minutes strip */
+.howfast{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:46px 0 10px}
+.howfast .hf{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.howfast .hf b{font-family:var(--disp);display:block;font-size:15px}
+.howfast .hf span{font-size:13px;color:var(--muted)}
+.howfast .hf .num{font-family:var(--disp);color:var(--mint);font-size:12px;letter-spacing:.14em;display:block;margin-bottom:8px}
+.footnote{font-size:12.5px;color:var(--dim);padding:18px 0 46px}
+/* ---------- CHECK (questions) ---------- */
+.check-shell{max-width:680px;margin:0 auto;padding:34px 24px 80px}
+.progress{height:4px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:10px 0 34px}
+.progress i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s ease}
+.qcount{font-family:var(--disp);font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.qtext{font-size:26px;margin:10px 0 6px;font-weight:600}
+.qwhy{color:var(--muted);font-size:14px;margin-bottom:22px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 18px;font-size:16px;color:var(--ink);cursor:pointer;text-align:left;font-family:var(--body);transition:border-color .12s, background .12s}
+.opt:hover{border-color:var(--mint-line);background:var(--panel2)}
+.opt.sel{border-color:var(--mint);background:var(--mint-dim)}
+.ownwords{margin-top:20px}
+.ownwords label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.ownwords textarea{margin-top:8px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:var(--body);font-size:15px;padding:13px 15px;min-height:64px;resize:vertical}
+.ownwords textarea:focus{outline:none;border-color:var(--mint-line)}
+.own-note{font-size:12px;color:var(--dim);margin-top:6px}
+.mic{background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:999px;font-size:12px;padding:4px 12px;cursor:pointer;font-family:var(--body)}
+.mic.rec{border-color:var(--red);color:var(--red)}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+.linklike{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--body)}
+.linklike:hover{color:var(--mint)}
+.qerr{color:var(--amber);font-size:13px;margin-top:12px;display:none}
+/* ---------- GATE ---------- */
+.gate{max-width:560px;margin:0 auto;padding:40px 24px 80px}
+.gate h2{font-size:30px}
+.gate .tease{margin:18px 0 26px;border-left:2px solid var(--mint);padding:4px 0 4px 16px;color:var(--muted);font-size:15px}
+.gate .tease b{color:var(--ink)}
+.gform{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gform .full{grid-column:1/-1}
+.gform input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;padding:13px 15px;font-family:var(--body)}
+.gform input:focus{outline:none;border-color:var(--mint-line)}
+.gate .priv{font-size:12.5px;color:var(--dim);margin-top:14px}
+/* ---------- REPORT ---------- */
+.report{max-width:820px;margin:0 auto;padding:40px 24px 90px}
+.rhead .brand{font-family:var(--disp);font-weight:700;font-size:22px}
+.rhead .prep{font-family:var(--disp);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.rhead h1{font-size:clamp(26px,4vw,36px);margin-top:22px;font-weight:700}
+.rhead h1 em{font-style:normal;color:var(--mint)}
+.rhead .fromten{color:var(--muted);font-size:14px;margin-top:12px}
+.toc{margin-top:26px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 22px}
+.toc .t{font-family:var(--disp);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+.toc ol{list-style:none}
+.toc li{padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.toc li:first-child{border-top:none}
+.toc li b{color:var(--ink);font-family:var(--disp);font-weight:600}
+.part{margin-top:58px}
+.part-tag{font-family:var(--disp);font-size:12px;letter-spacing:.2em;color:var(--mint);text-transform:uppercase}
+.part h2{font-size:30px;margin-top:6px}
+.part .plede{color:var(--muted);font-size:15px;margin-top:8px;max-width:44em}
+.sec{margin-top:30px}
+.sec h3{font-size:19px;margin-bottom:6px}
+.sec .slede{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:46em}
+.v15{border:1px solid var(--mint-line);background:var(--mint-dim);border-radius:14px;padding:20px 22px}
+.v15 .t{font-family:var(--disp);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);margin-bottom:10px}
+.v15 ul{list-style:none}
+.v15 li{padding:6px 0 6px 22px;position:relative;font-size:15px}
+.v15 li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.v15 li b{font-weight:600}
+.cards5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.vc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.vc .l{font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.vc .n{font-family:var(--disp);font-size:22px;font-weight:700;margin:6px 0 6px}
+.vc .n.mint{color:var(--mint)}
+.vc .d{font-size:12.5px;color:var(--muted);line-height:1.5}
+.ladder{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.rung{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 18px;display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start}
+.rung.you{border-color:var(--mint);background:var(--mint-dim)}
+.rung .rn{font-family:var(--disp);font-weight:700;font-size:15px}
+.rung .rr{font-family:var(--disp);font-size:11px;letter-spacing:.1em;color:var(--dim);display:block;margin-top:2px}
+.rung .rd{font-size:13.5px;color:var(--muted)}
+.rung .youpill{display:inline-block;background:var(--mint);color:#062018;font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:999px;padding:3px 10px;margin-top:8px}
+.pillar{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:12px}
+.pillar .ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pillar .pn{font-family:var(--disp);font-weight:600;font-size:16px}
+.pillar .weak{font-family:var(--disp);font-size:10px;letter-spacing:.12em;background:var(--amber);color:#1c1300;border-radius:4px;padding:2px 7px;vertical-align:middle;margin-left:8px}
+.pillar .psc{font-family:var(--disp);font-weight:700;font-size:17px}
+.pbarwrap{position:relative;height:14px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);margin:12px 0 10px;overflow:hidden}
+.pband{position:absolute;top:0;bottom:0;left:30%;width:40%;background:rgba(255,255,255,.05)}
+.pfill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(62,240,191,.4),var(--mint));border-radius:8px}
+.pyou{position:absolute;top:-4px;width:2px;background:var(--ink);height:22px}
+.pmark{font-size:11px;color:var(--dim);display:flex;justify-content:space-between}
+.anchors{font-size:13px;color:var(--muted);margin-top:10px}
+.anchors b{color:var(--ink)}
+.whyscore{margin-top:10px;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.whyscore q{color:var(--ink);font-style:italic}
+.approx-note{font-size:12.5px;color:var(--amber);margin-top:8px}
+.pv{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:16px}
+.pv .defs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.pv .defs div{font-size:13.5px;color:var(--muted)}
+.pv .defs b{color:var(--ink);display:block;font-family:var(--disp)}
+.pv .rule{font-size:14px;border-left:2px solid var(--mint);padding-left:14px;margin-top:8px}
+.firstmove{border:1px solid var(--mint-line);border-radius:14px;background:var(--panel);padding:20px 22px;margin-top:16px}
+.firstmove .t{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+.firstmove h4{font-size:19px;margin:6px 0 8px}
+.bridge{margin-top:34px;color:var(--dim);font-size:14px;font-style:italic}
+.working{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:12px}
+.working ul{list-style:none}
+.working li{padding:7px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.working li:first-child{border-top:none}
+.working li b{font-weight:600}
+.working li q{font-style:italic;color:var(--mint)}
+.working .est{font-size:12.5px;color:var(--dim);margin-top:10px}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.risk{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:14px}
+.risk .kk{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.risk h4{font-size:18px;margin:5px 0 6px}
+.risk .exp{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:.1em;border-radius:999px;padding:5px 14px;margin:12px 0 8px}
+.pill.hi{background:rgba(244,101,95,.15);color:var(--red);border:1px solid rgba(244,101,95,.4)}
+.pill.med{background:rgba(245,184,74,.13);color:var(--amber);border:1px solid rgba(245,184,74,.4)}
+.pill.lo{background:var(--mint-dim);color:var(--mint);border:1px solid var(--mint-line)}
+.risk .rule{font-size:12.5px;color:var(--dim)}
+.blind{border:1px solid rgba(245,184,74,.45);border-radius:14px;background:var(--panel);padding:20px 22px;margin-top:14px}
+.blind .t{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.blind h4{font-size:19px;margin:6px 0 10px}
+.blind ul{list-style:none;margin:10px 0}
+.blind li{padding:6px 0 6px 22px;position:relative;font-size:14.5px}
+.blind li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.blind q{font-style:italic;color:var(--ink)}
+.mechs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mech{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:15px 18px;font-size:13.5px;color:var(--muted)}
+.mech b{display:block;font-family:var(--disp);color:var(--mint);font-size:14px;margin-bottom:4px}
+.paincard{display:grid;grid-template-columns:1fr 26px 1fr;gap:14px;align-items:stretch;margin-top:14px}
+.paincard .told,.paincard .fix{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px}
+.paincard .arrow{display:flex;align-items:center;justify-content:center;color:var(--mint);font-size:18px;font-family:var(--disp)}
+.paincard .lab{font-family:var(--disp);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.paincard .fix .lab{color:var(--mint)}
+.paincard .quote{font-size:16px;font-style:italic;margin-bottom:8px}
+.paincard .meta{font-size:12.5px;color:var(--muted);padding:3px 0}
+.paincard .meta b{color:var(--ink)}
+.mechpill{display:inline-block;background:var(--mint-dim);border:1px solid var(--mint-line);color:var(--mint);font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:999px;padding:4px 11px;margin-bottom:8px}
+.paincard .fix p{font-size:13.5px;color:var(--muted)}
+.rank{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:14px}
+.rank .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rank h4{font-size:17px}
+.rank .sc{font-family:var(--disp);font-weight:700}
+.rank .band{font-family:var(--disp);font-size:11px;letter-spacing:.1em;color:var(--mint)}
+.rank .maths{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.rank .why{font-size:14px;margin-top:8px}
+.goalcard{border:1px solid var(--mint-line);border-radius:14px;background:var(--mint-dim);padding:20px 22px;margin-top:14px}
+.goalcard .t{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint)}
+.goalcard .g{font-family:var(--disp);font-size:21px;font-weight:600;margin:8px 0}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.state{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px}
+.state .t{font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.state .t.f{color:var(--mint)}
+.state .row{font-size:13px;color:var(--muted);padding:6px 0;border-top:1px dashed var(--line)}
+.state .row:first-of-type{border-top:none}
+.state .row b{color:var(--ink);display:block;font-weight:500;font-style:italic}
+.state .one{font-size:13px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.phase{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:12px}
+.phase .ph1{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.phase h4{font-size:18px}
+.phase .wk{font-family:var(--disp);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.phase .own{font-family:var(--disp);font-size:11px;letter-spacing:.1em;color:var(--mint);text-transform:uppercase;margin:6px 0 8px}
+.phase p{font-size:14px;color:var(--muted)}
+.phase .rec{font-size:13px;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.chartbox{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:14px}
+.chartbox .how{font-size:13px;color:var(--muted);margin-bottom:6px}
+.chartbox .drv{font-size:12.5px;color:var(--dim);margin-top:8px}
+.smallcard{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px 20px;margin-top:14px;font-size:14px;color:var(--muted)}
+.smallcard b{color:var(--ink)}
+.smallcard .t{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);display:block;margin-bottom:6px}
+.receipt{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 18px;margin-top:10px}
+.receipt .q{font-size:15px;font-style:italic}
+.receipt .tag{font-family:var(--disp);font-size:9.5px;letter-spacing:.12em;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle}
+.receipt .tag.typed{color:var(--amber);border-color:rgba(245,184,74,.4)}
+.receipt .inans{font-size:12.5px;color:var(--dim);margin-top:4px}
+.receipt .went{font-size:13.5px;color:var(--muted);margin-top:6px}
+.receipt .went::before{content:"→ ";color:var(--mint)}
+.gloss{margin-top:14px}
+.gloss dt{font-family:var(--disp);font-weight:600;font-size:14.5px;margin-top:14px}
+.gloss dd{font-size:13.5px;color:var(--muted);margin-top:3px}
+.closer{margin-top:50px;border-top:1px solid var(--line);padding-top:30px}
+.closer .again{font-size:15px}
+.closer .next{color:var(--muted);font-size:14.5px;margin-top:10px;max-width:44em}
+.ctarow{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.honesty{font-size:12.5px;color:var(--dim);margin-top:22px;max-width:52em}
+.restart{margin-top:26px;border-top:1px dashed var(--line);padding-top:18px}
+.restart .r{font-size:12.5px;color:var(--dim);margin-top:6px}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .howfast{grid-template-columns:1fr}
+  .mechs,.states{grid-template-columns:1fr}
+  .paincard{grid-template-columns:1fr}
+  .paincard .arrow{transform:rotate(90deg);padding:2px 0}
+  .rung{grid-template-columns:1fr}
+  .gform{grid-template-columns:1fr}
+  .hero-stats{flex-wrap:wrap;gap:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media print{
+  .demo-ribbon,.ctarow,.restart,.mic{display:none}
+  body{background:#fff;color:#111}
+}
+</style>
+</head>
+<body>
+<div class="demo-ribbon">DEMO PREVIEW</div>
+
+<!-- ============ HOME ============ -->
+<section class="screen active" id="scr-home">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="logo" href="#"><b>GLX</b><span>STUDIO</span></a>
+      <div class="tag">The Video Growth Check · free · about four minutes</div>
+    </div>
+  </div>
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Video intelligence and orchestration · Built for enterprise</div>
+        <h1 style="margin-top:16px">Every team sends messages. The best ones send <span class="c">stories</span>.</h1>
+        <p class="sub">Ten taps tell you what flat, text only outreach is costing your team every month, in your own figures, and exactly which part of the GLX pipeline closes the gap. <b>No email needed to start. No replatforming, ever.</b></p>
+        <div class="hero-ctas">
+          <button class="btn btn-grape" onclick="startCheck()">Start the check &nbsp;→</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth',block:'start'})">How it works</button>
+        </div>
+        <div class="hero-meta">Ten questions, all tappable. Your report is built only from your answers.</div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="n"><em>4×</em></div><div class="l">conversion lift, flagship campaign</div></div>
+          <div class="hstat"><div class="n">50,000+</div><div class="l">videos generated in three weeks</div></div>
+          <div class="hstat"><div class="n">&lt;$1</div><div class="l">per video at enterprise scale</div></div>
+        </div>
+      </div>
+      <div class="pipe-stage" id="pipeStage">
+        <div class="ps-head"><span>The GLX pipeline</span><span class="ps-live"><i></i>Assembling</span></div>
+        <div class="pipe-row">
+          <div class="pnode">
+            <div class="box"><div class="deckstack"><s></s><s></s><s>PPTX</s></div></div>
+            <div class="lab"><b>Upload</b>Your deck or docs</div>
+          </div>
+          <div class="pconn"><i></i></div>
+          <div class="pnode">
+            <div class="box"><div class="storydots"><u></u><u></u><u></u><u></u></div></div>
+            <div class="lab"><b>Story Builder</b>Narrative, per person</div>
+          </div>
+          <div class="pconn d2"><i></i></div>
+          <div class="pnode">
+            <div class="box"><div class="vplayer"><div class="vscreen"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="vbar"><i></i></div></div></div>
+            <div class="lab"><b>Generate</b>Video, at scale</div>
+          </div>
+        </div>
+        <div class="conv">
+          <div class="cl">Same list, same offer, video instead of text</div>
+          <div class="track"><i></i></div>
+          <div><div class="cn" id="convNum">1.2%</div><div class="cs">conversion</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="how" class="howfast">
+      <div class="hf"><span class="num">STEP 1</span><b>Answer ten questions</b><span>All tappable, with an own words box under each. About four minutes.</span></div>
+      <div class="hf"><span class="num">STEP 2</span><b>Get your verdict</b><span>Four pillar scorecard, the monthly cost in your figures, and the one risk you have not named.</span></div>
+      <div class="hf"><span class="num">STEP 3</span><b>See the map</b><span>Every pain matched to the GLX mechanism that fixes it, sequenced into a 90 day plan.</span></div>
+    </div>
+    <div class="footnote">Free, no commitment. The benchmark figures on this page come from GLX Studio's flagship Fortune 500 case study: 50,000+ personalized videos, conversion from 1.2% to 4.8%, 10.4% click through, under $1 per video.</div>
+  </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="screen" id="scr-check">
+  <div class="check-shell">
+    <a class="logo" href="#" onclick="goHome(event)"><b>GLX</b><span>STUDIO</span></a>
+    <div class="progress"><i id="progBar"></i></div>
+    <div id="qMount"></div>
+  </div>
+</section>
+
+<!-- ============ GATE ============ -->
+<section class="screen" id="scr-gate">
+  <div class="gate">
+    <a class="logo" href="#" onclick="goHome(event)"><b>GLX</b><span>STUDIO</span></a>
+    <h2 style="margin-top:34px">Your report is built. Here is the first line.</h2>
+    <div class="tease" id="gateTease"></div>
+    <p class="mut" style="font-size:14.5px;margin-bottom:22px">Tell us who the report is for and we will unlock all six parts: the verdict, the cost in your own figures, the exposure, the map, the 90 day plan, and the receipts.</p>
+    <div class="gform">
+      <input id="gFirst" type="text" placeholder="First name" autocomplete="given-name">
+      <input id="gLast" type="text" placeholder="Surname" autocomplete="family-name">
+      <input class="full" id="gEmail" type="email" placeholder="Work email" autocomplete="email">
+      <input class="full" id="gCompany" type="text" placeholder="Company" autocomplete="organization">
+    </div>
+    <div class="qerr" id="gateErr">All four fields are needed to unlock the report, and the email needs an @.</div>
+    <div class="qnav">
+      <button class="linklike" onclick="backToLastQuestion()">← Back to the last question</button>
+      <button class="btn btn-grape" onclick="unlockReport()">Unlock my report &nbsp;→</button>
+    </div>
+    <p class="priv">Your details go to the GLX Studio team and nowhere else. The full report also lands in your inbox once sending is configured; either way it stays on screen and can be downloaded at the end.</p>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="screen" id="scr-report">
+  <div class="report" id="reportMount"></div>
+</section>
+
+<script>
+/* ================= STATE ================= */
+var S = {
+  qi: 0,
+  answers: {},   // qid -> {text, score, val, typed:bool, note:string|null}
+  gate: {},
+  currency: "$"
+};
+function $(id){return document.getElementById(id)}
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function esc(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML}
+function fmt(n){
+  if(n>=1000) return S.currency + Math.round(n).toLocaleString("en-US");
+  if(n>=100) return S.currency + Math.round(n).toLocaleString("en-US");
+  return S.currency + (Math.round(n*10)/10).toLocaleString("en-US");
+}
+function fmtN(n){ return n>=10 ? Math.round(n).toLocaleString("en-US") : (Math.round(n*10)/10).toLocaleString("en-US") }
+function sendEvent(name, detail){ try{ fetch("/api/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,detail:detail||""})}).catch(function(){}); }catch(e){} }
+</script>
+<script>
+/* ================= QUESTIONS ================= */
+var QUESTIONS = [
+ {id:"team", why:"Sets the lens every other answer is read through.",
+  text:"Which team is this check for?",
+  alt:"Which of these is closest to your day job?",
+  opts:[{t:"Sales outreach"},{t:"Marketing"},{t:"Customer success or training"}]},
+ {id:"stage", why:"Scales the framing of cost and stakes throughout the report.",
+  text:"Where is your company today?",
+  alt:"Roughly how big is the company right now, in yearly revenue?",
+  opts:[{t:"Under $1M"},{t:"$1M to $10M"},{t:"$10M to $50M"},{t:"$50M or more"}]},
+ {id:"format", pillar:"pers", why:"Scores the Personalization pillar, with the next question.",
+  text:"When your team reaches out, what does the message look like?",
+  alt:"What actually lands in a prospect's inbox when you go outbound?",
+  opts:[{t:"Plain text emails and sequences",s:2},{t:"Emails with images or a PDF attached",s:4},{t:"Some video, made by hand for big accounts",s:6},{t:"Personalized video, built per account",s:9}]},
+ {id:"tailor", pillar:"pers", why:"Scores Personalization alongside the question before it.",
+  text:"How much of each message is built for the person receiving it?",
+  alt:"If two different prospects opened your outreach side by side, how different would it be?",
+  opts:[{t:"The same message goes to everyone",s:2},{t:"We swap in the name and company",s:4},{t:"Tailored by industry or segment",s:6},{t:"Built for that one account and person",s:9}]},
+ {id:"content", pillar:"content", why:"Scores the Content Intelligence pillar.",
+  text:"Where does your best sales story live right now?",
+  alt:"If someone new joined tomorrow, where would they find your best material?",
+  opts:[{t:"Locked in PowerPoint decks and docs",s:3},{t:"A shared drive nobody really searches",s:2},{t:"A video library we cannot search inside",s:4},{t:"Already flowing into live campaigns",s:8}]},
+ {id:"capacity", pillar:"cap", why:"Scores the Production Capacity pillar.",
+  text:"A key account asks for a tailored 60 second video by Friday. What happens?",
+  alt:"If you needed one new video for one account this week, how would it get made?",
+  opts:[{t:"Honestly, we could not do it",s:1},{t:"An agency: weeks and a big invoice",s:3},{t:"Our editor makes it, when they have time",s:5},{t:"We would generate it in minutes",s:9}]},
+ {id:"reach", pillar:"reach", why:"Scores the Reach and Localization pillar.",
+  text:"Which markets and languages can your content sell in today?",
+  alt:"Could your content win a deal in a market that does not speak English?",
+  opts:[{t:"English only",s:2},{t:"A few translated pieces, updated rarely",s:4},{t:"Key markets covered, but slowly",s:6},{t:"Localized per market, at pace",s:9}]},
+ {id:"volume", money:true, why:"One of the two figures behind every money number in this report.",
+  text:"In a typical month, how many outbound messages leave your team?",
+  alt:"Across email and LinkedIn combined, roughly how many messages go out monthly?",
+  opts:[{t:"Under 500",v:300},{t:"500 to 2,000",v:1200},{t:"2,000 to 10,000",v:5000},{t:"More than 10,000",v:12000}]},
+ {id:"deal", money:true, why:"The other figure behind every money number in this report.",
+  text:"What is a new customer worth to you, roughly?",
+  alt:"When a deal closes, what does it bring in, ballpark?",
+  opts:[{t:"About $1,000",v:1000},{t:"About $5,000",v:5000},{t:"About $25,000",v:25000},{t:"About $100,000",v:100000}]},
+ {id:"goal", why:"Quoted at the top of the plan. Every phase is filtered through it.",
+  text:"What is the one outcome you most want in the next 12 months?",
+  alt:"Twelve months from now, what result would make this year a win?",
+  opts:[{t:"More qualified pipeline"},{t:"Break into a new market"},{t:"Stand out in crowded inboxes"},{t:"More output from the same team"}]}
+];
+
+var routeText = {
+ team:"Set the lens every other answer was read through.",
+ stage:"Scaled the framing of cost and stakes throughout.",
+ format:"Scored Personalization; drove the map in Part 4 and the first phase of the plan.",
+ tailor:"Scored Personalization alongside the question before it.",
+ content:"Scored Content Intelligence; shaped the buried content check in Part 3.",
+ capacity:"Scored Production Capacity; shaped the bottleneck check in Part 3 and phase one of the plan.",
+ reach:"Scored Reach and Localization; chose the localization lane in Parts 4 and 5.",
+ volume:"One of the two figures behind every money number in Part 2 and the trajectory.",
+ deal:"The other figure behind every money number in Part 2 and the trajectory.",
+ goal:"Quoted at the top of Part 5. Every phase is filtered through it."
+};
+
+/* ================= NAV ================= */
+function startCheck(){ S.qi = 0; show("scr-check"); renderQ(); sendEvent("check_started"); }
+function goHome(e){ if(e) e.preventDefault(); show("scr-home"); }
+function backToLastQuestion(){ S.qi = QUESTIONS.length - 1; show("scr-check"); renderQ(); }
+
+var speechOK = ("webkitSpeechRecognition" in window) || ("SpeechRecognition" in window);
+
+function renderQ(){
+  var q = QUESTIONS[S.qi];
+  var prev = S.answers[q.id] || {};
+  $("progBar").style.width = ((S.qi)/QUESTIONS.length*100) + "%";
+  var altMode = !!q._alt;
+  var h = "";
+  h += '<div class="qcount">Question ' + (S.qi+1) + ' of ' + QUESTIONS.length + '</div>';
+  h += '<h2 class="qtext">' + esc(altMode ? q.alt : q.text) + '</h2>';
+  h += '<div class="qwhy">Why we ask: ' + esc(q.why) + '</div>';
+  h += '<div class="opts">';
+  q.opts.forEach(function(o,i){
+    var sel = (!prev.typed && prev.text===o.t) ? " sel" : "";
+    h += '<button class="opt'+sel+'" onclick="pickOpt('+i+')">' + esc(o.t) + '</button>';
+  });
+  h += '</div>';
+  h += '<div class="ownwords"><label>Or answer in your own words' + (speechOK ? ' <button class="mic" id="micBtn" onclick="toggleMic()">🎙 Speak your answer</button>' : '') + '</label>';
+  h += '<textarea id="ownBox" placeholder="Type here instead of tapping an option">' + esc(prev.typed ? prev.text : (prev.note||"")) + '</textarea>';
+  h += '<div class="own-note">' + (q.money ? 'Typed answers here need a figure in them; we use your number as written.' : 'Typed answers are quoted word for word in the report and shape the narrative, never the scores.') + '</div></div>';
+  h += '<div class="qerr" id="qErr"></div>';
+  h += '<div class="qnav">';
+  h += '<button class="linklike" onclick="qBack()">' + (S.qi===0 ? '← Back to the start' : '← Back') + '</button>';
+  h += '<span><button class="linklike" style="margin-right:18px" onclick="askDiff()">' + (altMode ? 'Show the original question' : 'Not sure? Ask me a different way') + '</button>';
+  h += '<button class="btn btn-mint" onclick="qNext()">' + (S.qi===QUESTIONS.length-1 ? 'Build my report →' : 'Next →') + '</button></span>';
+  h += '</div>';
+  $("qMount").innerHTML = h;
+}
+function askDiff(){ QUESTIONS[S.qi]._alt = !QUESTIONS[S.qi]._alt; renderQ(); }
+function pickOpt(i){
+  var q = QUESTIONS[S.qi], o = q.opts[i];
+  var note = $("ownBox") ? $("ownBox").value.trim() : "";
+  S.answers[q.id] = {text:o.t, score:(o.s!=null?o.s:null), val:(o.v!=null?o.v:null), typed:false, note:(note||null)};
+  renderQ();
+  setTimeout(qAdvance, 160);
+}
+function qBack(){
+  if(S.qi===0){ goHome(); return; }
+  S.qi--; renderQ();
+}
+function qNext(){
+  var q = QUESTIONS[S.qi];
+  var typedTxt = $("ownBox").value.trim();
+  var a = S.answers[q.id];
+  if(typedTxt && (!a || a.typed || !a.text || a.note!==typedTxt)){
+    /* typed answer takes over only if no tap is selected; a tap plus text keeps the tap and stores the note */
+    if(a && !a.typed){ a.note = typedTxt; }
+    else {
+      if(q.money){
+        var m = typedTxt.replace(/,/g,"").match(/\d+(\.\d+)?/);
+        if(!m){ err("A typed answer to a money question needs a figure in it, so the arithmetic can use your number."); return; }
+        S.answers[q.id] = {text:typedTxt, score:null, val:parseFloat(m[0]), typed:true, note:null};
+      } else {
+        S.answers[q.id] = {text:typedTxt, score:null, val:null, typed:true, note:null};
+      }
+    }
+  }
+  if(!S.answers[q.id]){ err("Tap an option, or type an answer in the box, to carry on."); return; }
+  qAdvance();
+}
+function err(t){ var e=$("qErr"); e.textContent=t; e.style.display="block"; }
+function qAdvance(){
+  if(S.qi < QUESTIONS.length-1){ S.qi++; renderQ(); }
+  else {
+    /* an all typed run cannot be scored */
+    var tapped = ["format","tailor","content","capacity","reach"].filter(function(id){ return S.answers[id] && !S.answers[id].typed });
+    if(tapped.length===0){ err("Every scored question was answered in words. Scores need at least one tapped answer; tap at least one of questions 3 to 7 and your typed words will still be quoted."); return; }
+    buildGateTease(); show("scr-gate");
+  }
+}
+var recog = null;
+function toggleMic(){
+  var b = $("micBtn");
+  if(recog){ recog.stop(); return; }
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recog = new R(); recog.lang="en-US"; recog.interimResults=false;
+  recog.onresult=function(ev){ $("ownBox").value = ($("ownBox").value+" "+ev.results[0][0].transcript).trim(); };
+  recog.onend=function(){ recog=null; if(b){b.classList.remove("rec"); b.textContent="🎙 Speak your answer";} };
+  b.classList.add("rec"); b.textContent="■ Stop"; recog.start();
+}
+
+/* ================= SCORING ================= */
+function computeModel(){
+  var A = S.answers;
+  function pscore(ids){
+    var vals = ids.map(function(id){ return (A[id] && !A[id].typed) ? A[id].score : null }).filter(function(v){return v!=null});
+    if(vals.length===0) return null;
+    return Math.round((vals.reduce(function(a,b){return a+b},0)/vals.length)*10)/10;
+  }
+  var pillars = [
+    {key:"pers", name:"Personalization", qs:["format","tailor"], raw:pscore(["format","tailor"]),
+     a1:"A 1 means every prospect gets the same flat message, and attention is left to luck.",
+     a10:"A 10 means every account receives a message built for them, with video doing the talking.",
+     mech:"story", def:"How tailored each message is to the person receiving it."},
+    {key:"content", name:"Content Intelligence", qs:["content"], raw:pscore(["content"]),
+     a1:"A 1 means your best story is buried in decks and drives nobody can search.",
+     a10:"A 10 means every deck, doc and video is understood, findable and flowing into campaigns.",
+     mech:"media", def:"Whether the content you already own is findable and working for you."},
+    {key:"cap", name:"Production Capacity", qs:["capacity"], raw:pscore(["capacity"]),
+     a1:"A 1 means one tailored video is out of reach, at any price, this week.",
+     a10:"A 10 means video on demand: one credit, one video, minutes not weeks.",
+     mech:"pipeline", def:"How fast and how cheaply you can turn an idea into a finished video."},
+    {key:"reach", name:"Reach & Localization", qs:["reach"], raw:pscore(["reach"]),
+     a1:"A 1 means English only content, so whole markets never hear your story.",
+     a10:"A 10 means every market gets the story in its own language and its own culture, at pace.",
+     mech:"local", def:"How many markets and languages your story can sell in."}
+  ];
+  var scored = pillars.filter(function(p){return p.raw!=null});
+  var avgScored = scored.reduce(function(a,p){return a+p.raw},0)/scored.length;
+  pillars.forEach(function(p){
+    if(p.raw==null){ p.score = Math.round(avgScored*10)/10; p.approx = true; }
+    else { p.score = p.raw; p.approx = false; }
+  });
+  var weakest = pillars.slice().sort(function(a,b){return a.score-b.score})[0];
+  var readiness = Math.round(pillars.reduce(function(a,p){return a+p.score},0)/pillars.length*10);
+  var band;
+  if(weakest.score>=8) band={n:"Story Machine",r:"8 OR ABOVE",d:"Personalized story is already how you sell. The work is scale and protecting the edge."};
+  else if(weakest.score>=6) band={n:"Working Pipeline",r:"6 TO 8",d:"Outreach works, with clear gaps that cost something every month."};
+  else if(weakest.score>=4) band={n:"Manual Mode",r:"4 TO 6",d:"One weak area is quietly capping conversion every month."};
+  else band={n:"Dark on Video",r:"UNDER 4",d:"The highest converting format in the flagship data is missing from your motion entirely."};
+  var painkiller = weakest.score<=5;
+
+  /* money */
+  var M = A.volume ? A.volume.val : null;
+  var V = A.deal ? A.deal.val : null;
+  var haveMoney = (M!=null && V!=null && M>0 && V>0);
+  var money = null;
+  if(haveMoney){
+    var convLo = M*0.009, convHi = M*0.036;
+    var custLo = convLo*0.2, custHi = convHi*0.2;
+    money = { M:M, V:V, convLo:convLo, convHi:convHi, custLo:custLo, custHi:custHi, lo:custLo*V, hi:custHi*V };
+    money.mid = (money.lo+money.hi)/2;
+  }
+  return {pillars:pillars, weakest:weakest, readiness:readiness, band:band, painkiller:painkiller, money:money};
+}
+function bandName(sc){ return sc>=8?"Story Machine":(sc>=6?"Working Pipeline":(sc>=4?"Manual Mode":"Dark on Video")) }
+function nextBand(sc){
+  if(sc>=8) return null;
+  if(sc>=6) return {name:"Story Machine", dist:Math.round((8-sc)*10)/10};
+  if(sc>=4) return {name:"Working Pipeline", dist:Math.round((6-sc)*10)/10};
+  return {name:"Manual Mode", dist:Math.round((4-sc)*10)/10};
+}
+function riskOf(sc){ return sc<4?{c:"hi",t:"HIGH RISK"}:(sc<7?{c:"med",t:"MEDIUM RISK"}:{c:"lo",t:"LOW RISK"}) }
+
+function buildGateTease(){
+  var m = computeModel();
+  var t = 'Your weakest score is <b>' + esc(m.weakest.name) + ' at ' + m.weakest.score + ' of 10</b>, and it is setting the ceiling on everything your team sends.';
+  if(m.money) t += ' The current setup is leaving an estimated <b>' + fmt(m.money.lo) + ' to ' + fmt(m.money.hi) + ' on the table every month</b>, in your own figures.';
+  $("gateTease").innerHTML = t;
+  sendEvent("gate_viewed");
+}
+function unlockReport(){
+  var f=$("gFirst").value.trim(), l=$("gLast").value.trim(), e=$("gEmail").value.trim(), c=$("gCompany").value.trim();
+  if(!f||!l||!c||e.indexOf("@")<1){ $("gateErr").style.display="block"; return; }
+  S.gate={first:f,last:l,email:e,company:c};
+  renderReport(); show("scr-report");
+  try{
+    var m = computeModel();
+    fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({first:f,last:l,email:e,company:c,
+        verdict:m.band.n, weakest:m.weakest.name, score:m.weakest.score, readiness:m.readiness,
+        missedLo:(m.money?Math.round(m.money.lo):""), missedHi:(m.money?Math.round(m.money.hi):""),
+        goal:(S.answers.goal?S.answers.goal.text:""),
+        reportHtml:buildReportDoc()})}).catch(function(){});
+  }catch(err){}
+  sendEvent("report_unlocked");
+}
+</script>
+
+<script>
+/* ================= MECHANISMS ================= */
+var MECHS = {
+ story:{n:"STORY BUILDER", d:"The narrative engine. Every video starts with a story brief built for one account and one person, not a template. Tweak the story, not just the clips."},
+ media:{n:"MEDIA INTELLIGENCE LAYER", d:"An agent first library that understands every second of every video you own, so the right clip is found and reused instead of buried."},
+ pipeline:{n:"THE GLX PIPELINE", d:"Deck or doc in, finished video out in minutes. One credit, one video, under a dollar at enterprise scale. No editor in the loop."},
+ local:{n:"LOCALIZATION ENGINE", d:"75 languages with local dialects, and the story itself localized culturally per market, not just the words translated."},
+ api:{n:"API & AGENTIC WORKFLOWS", d:"GLX plugs into HubSpot, Salesforce and your agents, so video is triggered by your CRM, not by asking a human."},
+ upload:{n:"DECK UPLOAD", d:"The smallest possible first step: upload one deck, watch Story Builder turn it into a personalized video. No commitment, no replatforming."}
+};
+
+function whyHurts(pkey){
+  var w = {
+   pers:"Every missed conversion in Part 2 traces back to this answer. A flat message competes on luck in an inbox where the flagship data says story carries a 4 times advantage.",
+   content:"The story that wins deals already exists in your content. Buried, it converts nobody; a competitor with a worse product and a findable story beats it.",
+   cap:"When one video takes weeks or a big invoice, personalization at scale is off the table before the conversation starts. The bottleneck is the format, not the team.",
+   reach:"Every language you cannot sell in is a market where the pipeline in Part 2 simply does not exist. English only content leaves whole regions dark."
+  };
+  return w[pkey];
+}
+function fixText(pkey){
+  var f = {
+   pers:{m:"story", t:"Story Builder writes the narrative per account and per person before a single frame renders. The flat message you described becomes a story built for the one human reading it."},
+   content:{m:"media", t:"The Media Intelligence Layer ingests what you already own, understands every second of it, and turns decks and buried footage into a searchable, campaign ready library."},
+   cap:{m:"pipeline", t:"The GLX pipeline collapses weeks and invoices into minutes and credits. One credit, one video, under a dollar at scale, with no editor in the loop."},
+   reach:{m:"local", t:"The Localization Engine outputs any language in, any language out, across 75 languages, and localizes the story culturally so each market hears its own version."}
+  };
+  return f[pkey];
+}
+
+/* ================= REPORT ================= */
+function renderReport(){
+  var m = computeModel();
+  var A = S.answers;
+  var name = S.gate.first + " " + S.gate.last;
+  var co = S.gate.company;
+  var mo = m.money;
+  var W = m.weakest;
+  var nb = nextBand(W.score);
+  var goalTxt = A.goal ? A.goal.text : "More qualified pipeline";
+  var h = "";
+
+  /* ---------- header ---------- */
+  h += '<div class="rhead">';
+  h += '<div class="brand"><b>GLX</b><span style="font-weight:400;color:var(--muted)">STUDIO</span></div>';
+  h += '<div class="prep">The Video Growth Check · Prepared for ' + esc(name) + ', ' + esc(co) + '</div>';
+  h += '<h1>Your weakest score is <em>' + esc(W.name) + ' at ' + W.score + ' of 10</em>, and it is capping every message your team sends.</h1>';
+  h += '<div class="fromten">Prepared from your ten answers. A copy is yours to download at the end of the report.</div>';
+  h += '<div class="toc"><div class="t">How this report fits together</div><ol>';
+  h += '<li><b>The verdict</b> · Your score across four pillars, and where you sit on the scale</li>';
+  h += '<li><b>The cost</b> · What flat outreach leaves on the table every month, in your own figures</li>';
+  h += '<li><b>The exposure</b> · The specific risks your answers point at, including the one you have not named</li>';
+  h += '<li><b>The map</b> · Every pain matched to the GLX mechanism accountable for fixing it, and where to start</li>';
+  h += '<li><b>The plan</b> · 90 days sequenced around your goal, with your first campaign brief</li>';
+  h += '<li><b>The receipts</b> · Where every answer went, so you can check our working</li>';
+  h += '</ol></div></div>';
+
+  /* ---------- PART 1 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 1</div><h2>The verdict</h2>';
+  h += '<p class="plede">Scored 1 to 10 from your tapped answers across four pillars. The verdict follows your weakest pillar, never the average, because every message you send passes through it first.</p>';
+
+  h += '<div class="sec"><div class="v15"><div class="t">Your verdict in 15 seconds</div><ul>';
+  if(mo) h += '<li>Flat outreach is leaving an estimated <b>' + fmt(mo.lo) + ' to ' + fmt(mo.hi) + ' on the table every month</b>, arithmetic in Part 2</li>';
+  h += '<li>Your weakest of four pillars is <b>' + esc(W.name) + ' at ' + W.score + ' of 10</b>, which lands you in <b>' + esc(m.band.n) + '</b></li>';
+  h += '<li>That pillar decides whether your next campaign gets read or deleted, with or without video</li>';
+  h += '<li>Everything below is built around your stated goal: <b>' + esc(goalTxt) + '</b></li>';
+  h += '</ul></div></div>';
+
+  h += '<div class="cards5">';
+  h += '<div class="vc"><div class="l">Type of problem</div><div class="n">' + (m.painkiller?'Painkiller':'Vitamin') + '</div><div class="d">' + (m.painkiller?'It is costing you now, not insurance for later.':'Nothing is failing; this strengthens a working setup.') + ' Both terms defined below the ladder.</div></div>';
+  if(mo) h += '<div class="vc"><div class="l">Missed revenue per month</div><div class="n">' + fmt(mo.lo) + ' – ' + fmt(mo.hi) + '</div><div class="d">From your own figures and the published flagship lift, arithmetic shown in Part 2. Estimates, not guarantees.</div></div>';
+  h += '<div class="vc"><div class="l">Video readiness</div><div class="n mint">' + m.readiness + '%</div><div class="d">Readiness to run personalized video at scale. Simply the average of your four pillar scores below. 100% does not exist; 70% plus is strong.</div></div>';
+  h += '<div class="vc"><div class="l">Verdict</div><div class="n">' + esc(m.band.n) + '</div><div class="d">Follows your weakest pillar (' + esc(W.name) + ', ' + W.score + ' of 10), never your average. Ladder below.</div></div>';
+  h += '<div class="vc"><div class="l">Fix size</div><div class="n" style="font-size:16px">One deck first</div><div class="d">One deck means days · A campaign rhythm means one quarter · Replatforming is never part of it: GLX plugs into the stack you already run.</div></div>';
+  h += '</div>';
+
+  /* ladder */
+  h += '<div class="sec"><h3>Where you sit: the scale, and your place on it</h3>';
+  h += '<div class="slede">Four bands, set by your weakest pillar: Story Machine is 8 or above · Working Pipeline is 6 to 8 · Manual Mode is 4 to 6 · Dark on Video is under 4. A 10 does not exist.</div>';
+  h += '<div class="ladder">';
+  var bands = [
+    {n:"STORY MACHINE", r:"8 OR ABOVE", d:"Personalized story is already how you sell. The work is protecting the edge and compounding it."},
+    {n:"WORKING PIPELINE", r:"6 TO 8", d:"Outreach works, with clear gaps that cost something every month."},
+    {n:"MANUAL MODE", r:"4 TO 6", d:"One weak area is quietly capping conversion every month."},
+    {n:"DARK ON VIDEO", r:"UNDER 4", d:"The highest converting format in the flagship data is missing from your motion entirely."}
+  ];
+  bands.forEach(function(b){
+    var you = (b.n.replace(/ /g,"").toLowerCase() === m.band.n.replace(/ /g,"").toLowerCase());
+    var extra = "";
+    if(!you && nb && b.n.toLowerCase()===nb.name.toUpperCase().toLowerCase()){}
+    if(nb && b.n===nb.name.toUpperCase()) extra = ' The next rung up. You are ' + nb.dist + ' point' + (nb.dist===1?'':'s') + ' on ' + esc(W.name) + ' from here.';
+    h += '<div class="rung' + (you?' you':'') + '"><div><div class="rn">' + b.n + '</div><span class="rr">' + b.r + '</span>' + (you?'<span class="youpill">YOU ARE HERE · ' + esc(W.name.toUpperCase()) + ' ' + W.score + '</span>':'') + '</div><div class="rd">' + b.d + extra + '</div></div>';
+  });
+  h += '</div></div>';
+
+  /* pillars */
+  h += '<div class="sec"><h3>Four pillar scorecard: each pillar, scored from your answers</h3>';
+  h += '<div class="slede">Each runs 1 to 10 and states what a 1 and a 10 look like, so you have something to compare against. The shaded band marks 4 to 7, where most teams land on a first pass: below it is a live gap, above it is genuinely strong. The Video readiness card above is simply their average.</div>';
+  m.pillars.forEach(function(p){
+    var isW = (p.key===W.key);
+    h += '<div class="pillar"><div class="ph"><div class="pn">' + esc(p.name) + (isW?'<span class="weak">WEAKEST</span>':'') + '<div class="small mut" style="font-weight:400">' + esc(p.def) + '</div></div><div class="psc">' + p.score + ' of 10</div></div>';
+    h += '<div class="pbarwrap"><div class="pband"></div><div class="pfill" style="width:' + (p.score*10) + '%"></div><div class="pyou" style="left:' + (p.score*10) + '%"></div></div>';
+    h += '<div class="pmark"><span>1</span><span>You · ' + p.score + (p.approx?' (≈)':'') + '</span><span>10</span></div>';
+    h += '<div class="anchors"><b>1:</b> ' + esc(p.a1) + '<br><b>10:</b> ' + esc(p.a10) + '</div>';
+    var quotes = [];
+    p.qs.forEach(function(qid){
+      var q = QUESTIONS.find(function(x){return x.id===qid});
+      if(A[qid] && !A[qid].typed) quotes.push('we asked <i>' + esc(q.text) + '</i> and you answered <q>“' + esc(A[qid].text) + '”</q>');
+    });
+    if(quotes.length) h += '<div class="whyscore">Why your score: ' + quotes.join('; ') + '.</div>';
+    if(p.approx){
+      var typedQ = p.qs.map(function(qid){return A[qid]&&A[qid].typed?A[qid].text:null}).filter(Boolean)[0];
+      h += '<div class="approx-note">≈ You answered this one in your own words (“' + esc(typedQ||"") + '”), which shapes the narrative but cannot be scored, so this score is estimated from the average of your other pillars and marked as such.</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+
+  /* painkiller */
+  h += '<div class="sec"><div class="pv"><h3>Painkiller or vitamin</h3><div class="slede">Is this costing you now, or insurance for later?</div>';
+  h += '<div class="defs"><div><b>Painkiller</b>An active weakness losing money or attention every month. Fixing it removes a cost you are paying now.</div>';
+  h += '<div><b>Vitamin</b>Nothing is failing. Strengthening a working setup. Insurance for later.</div></div>';
+  h += '<div class="rule">The printed rule: a weakest pillar of 5 or below is a painkiller; above 5 is a vitamin. Yours is a <b>' + (m.painkiller?'painkiller':'vitamin') + '</b>: ' + esc(W.name) + ' sits at ' + W.score + ', so the cost in Part 2 is being ' + (m.painkiller?'paid now, not someday':'a growth gap to close, not an open wound') + '.</div></div></div>';
+
+  /* first move */
+  h += '<div class="sec"><div class="firstmove"><div class="t">Your first move</div><h4>Upload one deck and watch it become a personalized video</h4>';
+  h += '<p class="mut" style="font-size:14px">Your weakest pillar is ' + esc(W.name) + ' at ' + W.score + ' of 10, so start small and start with proof: one deck you already have, turned into a personalized video for real accounts, with a before and after measured against the Part 2 figures. It proves the approach on your numbers before anything bigger is committed. The ranking in Part 4 shows the maths behind why this step goes first.</p></div></div>';
+  h += '<div class="bridge">That is where you stand. Next: what standing still costs.</div></div>';
+
+  /* ---------- PART 2 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 2</div><h2>The cost</h2>';
+  h += '<p class="plede">What flat outreach leaves on the table while it stays as it is. Every figure is computed from your numbers and the published flagship benchmark, laid out line by line, never invented.</p>';
+  if(mo){
+    h += '<div class="sec"><h3>The number: what it costs, and exactly where it came from</h3>';
+    h += '<div class="slede">Your two figures, one published benchmark, and the arithmetic in full. The number and its working live together; changing the inputs changes the outputs.</div>';
+    h += '<div class="working"><ul>';
+    h += '<li>We asked <b>In a typical month, how many outbound messages leave your team?</b> · you answered <q>“' + esc(A.volume.text) + '”</q> · read as <b>' + fmtN(mo.M) + ' messages a month</b>' + (A.volume.typed?' <span class="mut small">(taken from your own words)</span>':'') + '</li>';
+    h += '<li>We asked <b>What is a new customer worth to you, roughly?</b> · you answered <q>“' + esc(A.deal.text) + '”</q> · read as <b>' + fmt(mo.V) + ' per customer</b>' + (A.deal.typed?' <span class="mut small">(taken from your own words)</span>':'') + '</li>';
+    h += '<li>The benchmark, stated plainly: in GLX Studio\'s flagship Fortune 500 campaign, the same outreach converted at <b>1.2% as flat email</b> and <b>4.8% with personalized video</b>, a lift of 3.6 points. That is a published result, not a promise. The low end below applies only a quarter of that lift (0.9 points); the high end applies the full lift.</li>';
+    h += '<li>One more stated assumption, so nothing hides: a conversion here means a real buying conversation, not a signed deal. We assume <b>1 in 5 of those conversations closes</b>. Conservative, stated, and yours to disagree with; change it and the number changes with it.</li>';
+    h += '<li><b>Low end:</b> ' + fmtN(mo.M) + ' messages × 0.9% extra conversion = ' + fmtN(mo.convLo) + ' conversations · 1 in 5 closes = ' + fmtN(mo.custLo) + ' customers × ' + fmt(mo.V) + ' = <b>' + fmt(mo.lo) + ' a month</b></li>';
+    h += '<li><b>High end:</b> ' + fmtN(mo.M) + ' messages × 3.6% extra conversion = ' + fmtN(mo.convHi) + ' conversations · 1 in 5 closes = ' + fmtN(mo.custHi) + ' customers × ' + fmt(mo.V) + ' = <b>' + fmt(mo.hi) + ' a month</b></li>';
+    h += '</ul><div class="est">Est. means estimate: your two figures, two stated assumptions (the published lift, the 1 in 5 close rate), our arithmetic, no guarantees.</div></div>';
+    h += '<div class="stat3">';
+    h += '<div class="vc"><div class="l">Missed revenue per month</div><div class="n">' + fmt(mo.lo) + ' – ' + fmt(mo.hi) + '</div><div class="d">Revenue the flagship lift says the same volume could add with personalized video (est.)</div></div>';
+    h += '<div class="vc"><div class="l">Across the next year</div><div class="n">' + fmt(mo.lo*12) + ' – ' + fmt(mo.hi*12) + '</div><div class="d">The same gap left open every month at the current rate (est.)</div></div>';
+    h += '<div class="vc"><div class="l">Buying conversations not had, per month</div><div class="n">' + fmtN(mo.convLo) + ' – ' + fmtN(mo.convHi) + '</div><div class="d">From your own volume figure and the benchmark lift, before the 1 in 5 close assumption is applied. Conversations are the honest unit; the revenue cards apply the close rate on top.</div></div>';
+    h += '</div></div>';
+  } else {
+    h += '<div class="sec"><div class="smallcard">The money questions were answered without figures we could read, so this part stays honest and empty rather than inventing a number. Run the check again with a volume and a deal value and the arithmetic appears here in full.</div></div>';
+  }
+  h += '<div class="bridge">The cost is the symptom. Part 3 shows the exposure creating it.</div></div>';
+
+  /* ---------- PART 3 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 3</div><h2>The exposure</h2>';
+  h += '<p class="plede">The risks your answers point at. Each traces to a Part 1 pillar and has a mapped fix in Part 4.</p>';
+
+  /* blind spot: two weakest tapped answers */
+  var scoredAns = ["format","tailor","content","capacity","reach"].map(function(id){
+    var q = QUESTIONS.find(function(x){return x.id===id});
+    return (A[id] && !A[id].typed) ? {id:id, q:q.text, t:A[id].text, s:A[id].score} : null;
+  }).filter(Boolean).sort(function(a,b){return a.s-b.s});
+  if(scoredAns.length>=2){
+    var b1=scoredAns[0], b2=scoredAns[1];
+    h += '<div class="sec"><div class="blind"><div class="t">The blind spot</div><h4>The one thing you are not seeing</h4>';
+    h += '<p class="mut small">Every report names one risk the reader did not raise themselves, computed by crossing your two weakest tapped answers. This is yours.</p><ul>';
+    h += '<li><b>Answer one.</b> We asked <i>' + esc(b1.q) + '</i> and you answered <q>“' + esc(b1.t) + '”</q>.</li>';
+    h += '<li><b>Answer two.</b> We asked <i>' + esc(b2.q) + '</i> and you answered <q>“' + esc(b2.t) + '”</q>.</li>';
+    h += '<li>The first answer creates the gap</li>';
+    h += '<li>The second answer removes what would normally close it</li>';
+    h += '</ul><p class="mut" style="font-size:14px">Together they mean the gap does not show up on any dashboard: the messages still go out, the replies just quietly never arrive, month after month, while inboxes get louder. That combination, not either answer alone, is the thing to fix first.</p></div></div>';
+  }
+
+  /* checks */
+  function checkBlock(kk, title, exp, pillar){
+    var r = riskOf(pillar.score);
+    return '<div class="risk"><div class="kk">' + kk + '</div><h4>' + title + '</h4><div class="exp">' + exp + ' Set by your ' + esc(pillar.name) + ' pillar from Part 1, scored ' + pillar.score + '.</div>' +
+      '<div><span class="pill ' + r.c + '">' + r.t + '</span></div>' +
+      '<div class="rule">The printed rule: under 4 is High · 4 to 7 is Medium · 7 or above is Low.</div></div>';
+  }
+  h += '<div class="sec">';
+  h += checkBlock("THE ATTENTION CHECK","Does your message earn a second of attention?","Buyers are drowning in identical text outreach; the flagship data puts video click through at 10.4% against 2.6% for email. This checks whether your format can compete for attention or is competing on luck.", m.pillars[0]);
+  h += checkBlock("THE BOTTLENECK CHECK","Can you produce video when a deal needs it?","The account that asks for a tailored piece this week is usually the account about to decide. This checks whether production speed matches deal speed.", m.pillars[2]);
+  h += checkBlock("THE BURIED STORY CHECK","Can anyone find your best story when it matters?","Your strongest proof already exists in decks, docs and footage. This checks whether it is findable and working, or buried where no campaign can reach it.", m.pillars[1]);
+  h += '</div>';
+  h += '<div class="bridge">Every risk above is a pain with a mapped fix. Part 4 draws the map.</div></div>';
+
+  /* ---------- PART 4 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 4</div><h2>The map: every pain to its fix</h2>';
+  h += '<p class="plede">Each pain matched to the GLX Studio mechanism accountable for fixing it, then the ranking that decides where to start.</p>';
+  h += '<div class="sec"><h3>The mechanisms doing the work</h3><div class="slede">Every fix below names one of these, so accountability is never vague.</div><div class="mechs">';
+  ["story","media","pipeline","local","api","upload"].forEach(function(k){
+    h += '<div class="mech"><b>' + MECHS[k].n + '</b>' + MECHS[k].d + '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="sec"><h3>Your pain, in your words, matched to the mechanism accountable for it</h3>';
+  h += '<div class="slede">Left: what you told us and the question it answered. Right: the GLX mechanism that fixes it and how.</div>';
+  m.pillars.forEach(function(p){
+    var qid = p.qs.find(function(id){return A[id] && !A[id].typed}) || p.qs[0];
+    var q = QUESTIONS.find(function(x){return x.id===qid});
+    var ans = A[qid];
+    if(!ans) return;
+    if(p.score>=8 && p.key!==W.key) return; /* strong pillars with no pain skip the map */
+    var fx = fixText(p.key);
+    h += '<div class="paincard"><div class="told"><div class="lab">You told us</div>';
+    h += '<div class="quote">“' + esc(ans.text) + '”</div>';
+    h += '<div class="meta">In answer to: <b>' + esc(q.text) + '</b></div>';
+    h += '<div class="meta">Flagged in: <b>' + esc(p.name) + ' pillar (Part 1) · ' + p.score + ' of 10</b>' + (ans.typed?' · answered in your own words, so it shapes this map but not the score':'') + '</div>';
+    h += '<div class="meta">Why it hurts: ' + whyHurts(p.key) + '</div></div>';
+    h += '<div class="arrow">→</div>';
+    h += '<div class="fix"><div class="lab">The fix, and who owns it</div><span class="mechpill">' + MECHS[fx.m].n + '</span><p>' + fx.t + '</p></div></div>';
+  });
+  h += '</div>';
+
+  /* ranking */
+  var others = function(key){ var os=m.pillars.filter(function(p){return p.key!==key}); return Math.round(os.reduce(function(a,p){return a+p.score},0)/os.length*10)/10; };
+  var steps = [
+    {t:"Upload one deck and watch it become a personalized video", attacks:"cap", speed:9, sNote:"minutes to a first video, arranged through a deck upload, no commitment attached", why:"It tests the whole thesis in an afternoon: your deck, your brand, a personalized video in your hands, commit to nothing.", glx:true},
+    {t:"Run one personalized video campaign to a single segment", attacks:"pers", speed:6, sNote:"a first send inside a fortnight, one segment, measured against your current reply rate", why:"The smallest version of the flagship motion: same list, same offer, story instead of text, with a before and after.", glx:true},
+    {t:"Point the Media Intelligence Layer at your existing library", attacks:"content", speed:7, sNote:"ingestion is automatic; the library becomes searchable as it lands", why:"Everything you already own becomes findable and campaign ready, down to the second inside every video.", glx:true},
+    {t:"Localize one campaign for one new market", attacks:"reach", speed:5, sNote:"one market, one language, one culturally localized story, inside a month", why:"Opens a market that currently cannot hear you, without producing anything from scratch.", glx:true},
+    {t:"Hire an editor and build video in house", attacks:"cap", speed:2, sNote:"recruiting, tooling and ramp typically take teams six months or more, and scale stays manual", why:"The honest alternative, scored on the same maths. No GLX mechanism involved: it works, and it is the slow way, which the speed score says plainly.", glx:false}
+  ];
+  steps.forEach(function(st){
+    var p = m.pillars.find(function(x){return x.key===st.attacks});
+    st.impact = Math.round((11-p.score)*10)/10;
+    st.ready = others(st.attacks);
+    st.fit = (st.attacks===W.key) ? 9 : 6;
+    st.pname = p.name;
+    st.score = Math.round((st.impact*0.35 + st.ready*0.25 + st.speed*0.2 + st.fit*0.2)*10)/10;
+    st.band = st.score>=8?"EXCEPTIONAL FIT":(st.score>=6.5?"STRONG CANDIDATE":(st.score>=5?"VIABLE WITH PREPARATION":"NOT YET"));
+  });
+  steps.sort(function(a,b){return b.score-a.score});
+  var shown = steps.slice(0,3);
+  var inhouse = steps.find(function(s){return !s.glx});
+  if(shown.indexOf(inhouse)<0) shown.push(inhouse);
+  h += '<div class="sec"><h3>Where to start: the ranking, and the maths behind it</h3>';
+  h += '<div class="slede">One step first, because doing everything at once stalls. Scored: impact 35, readiness 25, speed 20, fit 20, out of 10. Bands: 8 plus Exceptional fit · 6.5 to 8 Strong candidate · 5 to 6.5 Viable with preparation · under 5 Not yet. Provenance: impact is 11 minus the score of the pillar each step attacks, so a weaker pillar means bigger impact; readiness is the average of your other pillar scores, what you bring to it; speed is set by the typical size of the work, the one input not from your answers, stated per item; fit is 9 when the step attacks your weakest pillar, otherwise 6, and that rule is the whole of it.</div>';
+  shown.forEach(function(st,i){
+    h += '<div class="rank"><div class="rh"><h4>' + (i+1) + '. ' + esc(st.t) + '</h4><div><span class="sc">' + st.score + ' / 10</span> · <span class="band">' + st.band + '</span></div></div>';
+    h += '<div class="maths">Impact ' + st.impact + ' (11 − ' + esc(st.pname) + ' score) · Readiness ' + st.ready + ' (average of your other pillars) · Speed ' + st.speed + ' (' + st.sNote + ') · Fit ' + st.fit + ' (' + (st.fit===9?('attacks your weakest pillar, ' + esc(W.name)):'attacks a pillar that is not your weakest') + ')<br>Weighted: (' + st.impact + '×0.35) + (' + st.ready + '×0.25) + (' + st.speed + '×0.20) + (' + st.fit + '×0.20) = ' + st.score + '</div>';
+    h += '<div class="why">' + st.why + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="bridge">A map is not a plan. Part 5 sequences it: one step first, then the rest in order.</div></div>';
+
+  /* ---------- PART 5 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 5</div><h2>The plan</h2>';
+  h += '<p class="plede">One step first, then 90 days sequenced. The first step takes the biggest bite, and every phase is filtered through your goal.</p>';
+  h += '<div class="sec"><div class="goalcard"><div class="t">Your 12 month goal, in your words</div><div class="g">“' + esc(goalTxt) + '”</div>';
+  h += '<div class="mut small">We asked: What is the one outcome you most want in the next 12 months? If a step does not serve this, it did not make the plan.</div></div></div>';
+
+  /* today / day 90 */
+  h += '<div class="sec"><h3>Today and day 90: current state, future state</h3><div class="states">';
+  h += '<div class="state"><div class="t">Today · current state</div>';
+  ["format","content","capacity","reach"].forEach(function(id){
+    var q = QUESTIONS.find(function(x){return x.id===id});
+    if(A[id]) h += '<div class="row">' + esc(q.text) + '<b>“' + esc(A[id].text) + '”</b></div>';
+  });
+  h += '<div class="one">In one sentence: the outreach runs, but it leans on ' + esc(W.name) + ' at ' + W.score + ' of 10, and the gap recurs every month whether or not anyone measures it.</div></div>';
+  h += '<div class="state"><div class="t f">Day 90 · future state</div>';
+  h += '<div class="row"><b>One deck turned into personalized video</b>and sent to real accounts, judged with your own reply rates</div>';
+  h += '<div class="row"><b>One full campaign live</b>story built per account and per person, measured against the flat version</div>';
+  h += '<div class="row"><b>Video wired into the stack</b>triggered from your CRM' + (m.pillars[3].score<6 ? ', with your first localized market open' : ', and your library searchable to the second') + '</div>';
+  h += '<div class="row"><b>The buying decision made from evidence</b>in this report and your own before and after, not from a pitch</div>';
+  h += '<div class="one">In one sentence: by day 90 the case argues itself, because your own numbers in this report have a before and an after.</div></div>';
+  h += '</div></div>';
+
+  /* phases */
+  var recPct = [15,35,55];
+  h += '<div class="sec"><h3>Your first 90 days: three phases, each with a named owner</h3>';
+  h += '<div class="slede">Every phase names the GLX mechanism doing the work, so nothing is ownerless.</div>';
+  var phases = [
+    {n:"Prove it", wk:"WEEKS 1 TO 4", own:"DECK UPLOAD · STORY BUILDER",
+     p:"One deck you already have, turned into a personalized video for ten real accounts. No integration, no fee conversation: upload, watch the story build, send, and baseline your current reply rate so the after has a before. This is the number one step from the Part 4 ranking: it attacks the gap with the smallest possible commitment."},
+    {n:"Stabilise", wk:"WEEKS 5 TO 9", own:"STORY BUILDER · THE GLX PIPELINE",
+     p:"The first full campaign: one segment, one offer, a story built per account and per person, at one credit per video. This phase is the trajectory\u2019s biggest drop: it is where the conversion gap you priced in Part 2 starts closing at volume."},
+    {n:"Compound", wk:"WEEKS 10 TO 13", own:"API & AGENTIC WORKFLOWS · MEDIA INTELLIGENCE" + (m.pillars[3].score<6?" · LOCALIZATION ENGINE":""),
+     p:"Video stops being a project and becomes plumbing: triggered from your CRM, drawing on a library the Media Intelligence Layer has made searchable to the second" + (m.pillars[3].score<6?", and your first localized market opens with the same campaign in its own language and culture." : ".") + " Your first campaign brief below ships in this phase."}
+  ];
+  phases.forEach(function(p,i){
+    h += '<div class="phase"><div class="ph1"><h4>' + p.n + '</h4><span class="wk">' + p.wk + '</span></div>';
+    h += '<div class="own">Delivered by: ' + p.own + '</div><p>' + p.p + '</p>';
+    if(mo) h += '<div class="rec">Cumulative recovery by end of phase: ~' + recPct[i] + '% of the monthly gap, about ' + fmt(mo.mid*recPct[i]/100) + ' a month (est., from your own figures, under the stated assumption below the chart).</div>';
+    h += '</div>';
+  });
+  h += '</div>';
+
+  /* trajectory */
+  if(mo){
+    var mid = mo.mid;
+    var pts = [ {l:"Today", v:mid}, {l:"Day 30", v:mid*0.85}, {l:"Day 60", v:mid*0.65}, {l:"Day 90", v:mid*0.45} ];
+    var Wd=640, Hd=230, padL=20, padR=20, padT=42, padB=44;
+    var maxV = mid*1.08;
+    function X(i){ return padL + i*((Wd-padL-padR)/3) }
+    function Y(v){ return padT + (1 - v/maxV)*(Hd-padT-padB) }
+    var poly = pts.map(function(p,i){ return X(i) + "," + Y(p.v) }).join(" ");
+    h += '<div class="sec"><h3>The trajectory: what each month still misses at each milestone</h3>';
+    h += '<div class="chartbox"><div class="how">How to read it: the line starts at your Part 2 midpoint, ' + fmt(mid) + ' a month, and falls as each phase recovers part of the gap: 15% by day 30, 35% by day 60, 55% by day 90. Worked example in your figures: day 90 = ' + fmt(mid) + ' × (1 − 55%) = ' + fmt(mid*0.45) + ' still missed per month. The gap between the first and last dot is what the plan recovers. Each dot is a milestone; lower is better.</div>';
+    h += '<svg viewBox="0 0 ' + Wd + ' ' + Hd + '" style="width:100%;height:auto" role="img" aria-label="Missed revenue per month falling from today to day 90">';
+    h += '<line x1="' + padL + '" y1="' + (Hd-padB) + '" x2="' + (Wd-padR) + '" y2="' + (Hd-padB) + '" stroke="#2E2E33" stroke-width="1"/>';
+    h += '<polyline points="' + poly + '" fill="none" stroke="#3EF0BF" stroke-width="2.5"/>';
+    pts.forEach(function(p,i){
+      h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="5" fill="#0C0C0D" stroke="#3EF0BF" stroke-width="2.5"/>';
+      h += '<text x="' + X(i) + '" y="' + (Y(p.v)-14) + '" text-anchor="' + (i===0?'start':(i===3?'end':'middle')) + '" fill="#F2F2F0" font-family="Space Grotesk" font-size="14" font-weight="600">' + fmt(p.v) + '</text>';
+      h += '<text x="' + X(i) + '" y="' + (Hd-padB+24) + '" text-anchor="' + (i===0?'start':(i===3?'end':'middle')) + '" fill="#9C9CA3" font-family="Inter" font-size="12">' + p.l + '</text>';
+    });
+    h += '</svg>';
+    h += '<div class="drv">This line\u2019s driver is the three phases above: each drop IS a phase landing. The 15/35/55% recovery shares are stated planning assumptions, conservative and cumulative, not GLX claims. They exist so the trajectory can be drawn, and get replaced by your measured reply and conversion rates in a live engagement. The starting figure is yours, built in Part 2.</div></div></div>';
+  }
+
+  /* campaign brief preview */
+  h += '<div class="sec"><h3>Inside phase one: your first campaign brief, previewed</h3>';
+  h += '<div class="smallcard">Here because a first campaign is only worth what goes into it, and the teams that arrive with a brief get the most back. The live version generates the full brief from your answers.<br><br>A one page brief, outlined:<br>';
+  h += '• <b>The deck to upload:</b> the one your team already sends after a first call, because it holds the story that closes<br>';
+  h += '• <b>The audience of one:</b> ten named accounts from your current pipeline, so the before and after is measured on deals you actually want<br>';
+  h += '• <b>The goal it serves:</b> your answer today was “' + esc(goalTxt) + '”, and every video in the campaign is positioned against it<br>';
+  h += '• <b>The measure:</b> reply and conversion rate on these ten, against your current flat outreach, in your own CRM</div></div>';
+
+  h += '<div class="sec"><div class="firstmove"><div class="t">Start small, stack wins</div><h4>One deck, one afternoon</h4>';
+  h += '<p class="mut" style="font-size:14px">The smallest version of phase one that proves the approach: upload one deck and watch Story Builder turn it into a personalized video, with your brand, your footage, your story. No fee conversation, no integration, nothing to prepare beyond a deck you already have. Small enough to say yes to this week, real enough to judge with your own eyes.</p></div></div>';
+
+  h += '<div class="sec"><div class="smallcard"><span class="t">Why now</span>Why this plan is within reach: nothing in it needs a commitment you have not seen or a platform change. Phase one costs one afternoon and one deck, which is exactly what the Part 4 ranking was built to isolate.</div>';
+  if(mo) h += '<div class="smallcard"><span class="t">The return</span>Where the return comes from: the ' + fmt(mo.mid) + ' a month gap you priced in Part 2, closed by sending the same volume as story instead of text, at under a dollar a video. Estimates, from your own figures and the published benchmark, never invented.</div>';
+  h += '</div>';
+  h += '<div class="bridge">If the plan looks right, check the workings. Part 6 shows them.</div></div>';
+
+  /* ---------- PART 6 ---------- */
+  h += '<div class="part"><div class="part-tag">Part 6</div><h2>The receipts</h2>';
+  h += '<p class="plede">Every answer changed something in this report. Here is the trace, so you can check our working. If this was forwarded to you: it was generated from a four minute check answered by a colleague, and everything above traces back to these answers. Typed answers feed the narrative and never the scores.</p>';
+  h += '<div class="sec">';
+  QUESTIONS.forEach(function(q){
+    var a = A[q.id]; if(!a) return;
+    h += '<div class="receipt"><span class="q">“' + esc(a.text) + '”</span><span class="tag' + (a.typed?' typed':'') + '">' + (a.typed?'TYPED':'TAPPED') + '</span>';
+    h += '<div class="inans">In answer to: ' + esc(q.text) + '</div>';
+    if(a.note) h += '<div class="inans">You added: “' + esc(a.note) + '” · quoted here, shaping the narrative, never the score</div>';
+    h += '<div class="went">' + routeText[q.id] + (a.typed && q.money ? ' The figure was taken from your own words.' : (a.typed ? ' Quoted word for word; the pillar it touches is estimated from your other answers and marked ≈.' : '')) + '</div></div>';
+  });
+  h += '<p class="mut" style="margin-top:14px;font-size:14px">Nothing you told us was decorative.</p></div></div>';
+
+  /* ---------- APPENDIX ---------- */
+  h += '<div class="part"><div class="part-tag">Appendix</div><h2>How to read this report</h2>';
+  h += '<p class="plede">This glossary travels with the report when it gets forwarded to people who never saw the check.</p>';
+  h += '<dl class="gloss">';
+  h += '<dt>The six parts</dt><dd>Part 1 scores you, Part 2 prices the gap, Part 3 names the risks, Part 4 maps every pain to its fix and ranks where to start, Part 5 sequences the plan, Part 6 shows the working.</dd>';
+  h += '<dt>The verdict bands</dt><dd>Story Machine (weakest pillar 8 or above) · Working Pipeline (weakest pillar 6 to 8) · Manual Mode (weakest pillar 4 to 6) · Dark on Video (weakest pillar under 4). Computed from your weakest pillar, never averaged up.</dd>';
+  h += '<dt>The four pillars</dt><dd>Personalization; Content Intelligence; Production Capacity; Reach & Localization. Each scored 1 to 10 from tapped answers, with anchors stating what a 1 and a 10 look like. Video readiness % is simply their average.</dd>';
+  h += '<dt>Painkiller vs vitamin</dt><dd>Whether this is costing you now or is insurance for later. It sets the honest urgency, in either direction. The rule: weakest pillar 5 or below is a painkiller.</dd>';
+  h += '<dt>The blind spot</dt><dd>The one risk your answers point at that you did not name yourself, built from your two weakest tapped answers.</dd>';
+  h += '<dt>Story Builder</dt><dd>The GLX narrative engine: every video starts with a story brief built for one account and one person, before a single frame renders.</dd>';
+  h += '<dt>Media Intelligence Layer</dt><dd>An agent first library that understands every second of every video you own, so clips are found and reused instead of buried.</dd>';
+  h += '<dt>The flagship benchmark</dt><dd>GLX Studio\u2019s published Fortune 500 case study: 50,000+ personalized videos in three weeks, conversion from 1.2% to 4.8%, 10.4% click through, under $1 per video. Used here as a stated benchmark, never a promise.</dd>';
+  h += '<dt>Cost figures</dt><dd>Computed only from the figures you provided plus two stated assumptions: the published benchmark lift and a 1 in 5 close rate on the extra conversations. Arithmetic shown where the numbers appear. Est. means an estimate from your own figures; this report never invents money.</dd>';
+  h += '<dt>Ranking scores</dt><dd>Weighted 35 Impact / 25 Readiness / 20 Speed / 20 Fit, out of 10, arithmetic shown per item. A 10 does not exist; the gap to 10 is the readiness gap the plan closes.</dd>';
+  h += '<dt>Recovery percentages</dt><dd>Conservative, cumulative planning assumptions of how much of the monthly gap each phase closes, applied to your own number and stated where used.</dd>';
+  h += '<dt>One credit, one video</dt><dd>GLX pricing: credit based, no per seat fees, sub dollar unit economics validated at 50,000+ videos.</dd>';
+  h += '</dl></div>';
+
+  /* ---------- CLOSER ---------- */
+  h += '<div class="closer">';
+  if(mo) h += '<p class="again">Every month on flat outreach leaves about <b>' + fmt(mo.lo) + ' to ' + fmt(mo.hi) + '</b> on the table again. Est., from your own figures.</p>';
+  h += '<p class="next">The next step is a working session with the GLX Studio team, not a sales call: your deck on one side of the screen, the personalized video it becomes on the other. Bring one deck. Bring your head of sales or marketing, not just the team. Bring this report.</p>';
+  h += '<div class="ctarow">';
+  h += '<a class="btn btn-grape" href="https://corp.glxstudio.com/contact" target="_blank" rel="noopener">See it with your content →</a>';
+  h += '<button class="btn btn-ghost" onclick="downloadReport()">Download this report</button>';
+  h += '<button class="btn btn-ghost" onclick="emailReport()">Email me this report</button>';
+  h += '<button class="btn btn-ghost" onclick="waShare()">Send on WhatsApp</button>';
+  h += '</div>';
+  h += '<p class="honesty">Honest by design, even where it costs the sale. Every money figure above is computed from numbers you supplied plus a benchmark stated where it is used; scores come only from tapped answers; unscored means unscored. Download and WhatsApp work right here; the email button sends the full report to your inbox, or opens a draft in your own mail app if sending is unavailable. Your gate details go to the GLX Studio team and nowhere else.</p>';
+  h += '<div class="restart"><button class="linklike" onclick="startAgain()">Start again from the beginning</button><div class="r">Clears every answer and returns to the start. Run it again yourself, or hand the screen to a colleague.</div></div>';
+  h += '</div>';
+
+  document.getElementById("reportMount").innerHTML = h;
+}
+
+/* ================= CLOSING ACTIONS ================= */
+function reportSummary(){
+  var m = computeModel();
+  var s = "GLX Video Growth Check — " + S.gate.first + " " + S.gate.last + ", " + S.gate.company +
+    ". Verdict: " + m.band.n + " (weakest pillar " + m.weakest.name + " " + m.weakest.score + "/10, readiness " + m.readiness + "%).";
+  if(m.money) s += " Estimated missed revenue: " + fmt(m.money.lo) + " to " + fmt(m.money.hi) + " per month (own figures + published flagship benchmark).";
+  s += " First move: upload one deck and see it as a personalized video.";
+  return s;
+}
+function buildReportDoc(){
+  var styles = "";
+  document.querySelectorAll("style").forEach(function(st){ styles += st.textContent; });
+  return "<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>GLX Video Growth Check — " + esc(S.gate.company) + "</title>" +
+    "<link href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap' rel='stylesheet'>" +
+    "<style>" + styles + " .ctarow,.restart,.demo-ribbon{display:none!important}</style></head><body>" +
+    "<div class='report'>" + document.getElementById("reportMount").innerHTML + "</div></body></html>";
+}
+function downloadReport(){
+  var doc = buildReportDoc();
+  var blob = new Blob([doc], {type:"text/html"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "GLX-Video-Growth-Check-" + S.gate.company.replace(/[^a-z0-9]+/gi,"-") + ".html";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function emailReport(){
+  var btn = event && event.target ? event.target : null;
+  try{
+    fetch("/api/email-report",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:S.gate.email, reportHtml:buildReportDoc()})})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(){ if(btn) btn.textContent = "Sent ✓"; })
+    .catch(function(){ mailtoFallback(); });
+  }catch(e){ mailtoFallback(); }
+  function mailtoFallback(){
+    var body = reportSummary() + "\n\nOpen the check again any time to rerun it.";
+    location.href = "mailto:" + encodeURIComponent(S.gate.email) + "?subject=" + encodeURIComponent("Your GLX Video Growth Check") + "&body=" + encodeURIComponent(body);
+  }
+}
+function waShare(){
+  window.open("https://wa.me/?text=" + encodeURIComponent(reportSummary()), "_blank");
+}
+function startAgain(){
+  S = {qi:0, answers:{}, gate:{}, currency:"$"};
+  QUESTIONS.forEach(function(q){ delete q._alt; });
+  show("scr-home");
+}
+
+/* hero: conversion number flip synced to the bar, plus gentle parallax */
+(function(){
+  var el = document.getElementById("convNum");
+  if(el){
+    setInterval(function(){
+      var t = (Date.now()/1000) % 5.2;
+      var pct = (t<0.94)?1.2:(t<2.86 ? 1.2 + (t-0.94)/1.92*3.6 : (t<4.42?4.8:4.8-(t-4.42)/0.78*3.6));
+      pct = Math.max(1.2, Math.min(4.8, pct));
+      el.textContent = pct.toFixed(1) + "%";
+    }, 80);
+  }
+  var stage = document.getElementById("pipeStage");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(stage && !reduce){
+    document.addEventListener("mousemove", function(e){
+      var x = (e.clientX/window.innerWidth - .5), y = (e.clientY/window.innerHeight - .5);
+      stage.style.transform = "perspective(900px) rotateY(" + (x*4) + "deg) rotateX(" + (-y*3) + "deg)";
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
